@@ -14,7 +14,7 @@
  */
 function throttle(func, limit) {
     let inThrottle;
-    return function() {
+    return function () {
         const args = arguments;
         const context = this;
         if (!inThrottle) {
@@ -33,19 +33,19 @@ function throttle(func, limit) {
  * @returns {HTMLElement} The root DOM element for the chat window.
 */
 export const MessageCarriers = (receiverId, receiverUsername) => {
-    
+
     // ---- Component-Scoped State ----
     const socket = window.globalSocket;
 
-       // ---- START: NEW TYPING-RELATED SETUP ----
+    // ---- START: NEW TYPING-RELATED SETUP ----
     let typingTimer;            // This will hold our timeout
     let isTypingSent = false;   // A flag to prevent sending multiple "start_typing" events
     const TYPING_TIMEOUT_MS = 2000; // 2 seconds
     // ---- END: NEW TYPING-RELATED SETUP ----
-    
+
     /** A flag to prevent multiple history fetch requests from being sent simultaneously. */
     let isFetchingHistory = false;
-    
+
     /** 
      * A helper function to get the timestamp of the oldest message currently displayed.
      * This timestamp acts as a cursor for fetching the next page of history.
@@ -55,14 +55,14 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
         const firstMessage = chatHistory.firstChild;
         return firstMessage ? firstMessage.dataset.timestamp : null;
     };
-    
+
     // ---- Global State Registration ---
-    
+
     // Set global variables to let other parts of the app (like app.js) know
     // which chat is currently active.
     window.activeChatUserID = receiverId;
 
-        // ---- NEW: Mark messages as read as soon as the chat is opened ----
+    // ---- NEW: Mark messages as read as soon as the chat is opened ----
     // const socket = window.globalSocket;
     // if (socket && socket.readyState === WebSocket.OPEN) {
     //     console.log(`Marking messages from ${receiverId} as read.`);
@@ -73,11 +73,11 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
     // }
 
     // --- Create Core DOM Elements ---
-    
+
     const chatContainer = document.createElement('div');
     chatContainer.className = 'chat-container';
     chatContainer.id = `chat-with-${receiverId}`; // Unique ID for this chat window
-    
+
     const header = document.createElement('header');
     header.className = 'chat-header';
 
@@ -89,7 +89,7 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
     headerTitle.textContent = receiverUsername;
 
     header.append(backButton, headerTitle);
-    
+
     const chatHistory = document.createElement('div');
     chatHistory.className = 'chat-history';
 
@@ -107,14 +107,14 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
 
     messageForm.append(messageInput, sendButton);
     chatContainer.append(header, chatHistory, messageForm);
-    
+
     // ---- Logic and Event Handlers ----
-    
+
     /** Sends a request to the server to fetch a page of message history. */
     function requestHistory(timestamp = null) {
         if (isFetchingHistory) return;
         isFetchingHistory = true;
-        
+
         console.log(`Requesting history for ${receiverId} before ${timestamp || 'the beginning'}`);
 
         if (socket && socket.readyState === WebSocket.OPEN) {
@@ -131,21 +131,21 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
         socket.send(JSON.stringify({ type: 'get_user_list' }))
         const userListContainer = document.querySelector('.user-list-container');
         const messageAreaContainer = document.querySelector('.message-area-container');
-         const lastMessage=document.querySelector(".last-message")
-        lastMessage.style.display="block"
-        
+        const lastMessage = document.querySelector(".last-message")
+        lastMessage.style.display = "block"
+
         // Toggle CSS classes to reverse the layout transition.
         if (userListContainer) userListContainer.classList.remove('chat-active');
         if (messageAreaContainer) messageAreaContainer.classList.remove('chat-active');
-        
+
         // Un-highlight any active user card.
         document.querySelectorAll('.user-card.active').forEach(c => c.classList.remove('active'));
-        
+
         // Clean up global state so incoming messages are no longer directed here.
         window.activeChatUserID = null;
 
     });
-    
+
     /** Renders a single message object into the DOM as a message bubble. */
     function renderMessage(msg, prepend = false) {
         const msgWrapper = document.createElement('div');
@@ -155,7 +155,7 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
         msgWrapper.dataset.timestamp = msg.timestamp;
 
         const date = new Date(msg.timestamp);
-        const formattedDate = `${date.toLocaleDateString()} ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+        const formattedDate = `${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 
         msgWrapper.innerHTML = `
             <div class="message-bubble">
@@ -166,7 +166,7 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
                 <p class="message-content">${msg.content || msg.message}</p> 
             </div>
         `;
-        
+
         // If `prepend` is true, add the message to the top (for history). Otherwise, append to the bottom (for live messages).
         if (prepend) {
             chatHistory.insertBefore(msgWrapper, chatHistory.firstChild);
@@ -174,7 +174,7 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
             chatHistory.appendChild(msgWrapper);
         }
     }
-    
+
     /**
      * This function is exposed globally to be called by `app.js` when history data arrives from the server.
      * It handles rendering the chunk of historical messages.
@@ -183,7 +183,7 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
      */
     window.handleHistoryResponse = (target, messages) => {
         if (target !== receiverId) return; // Ignore if it's not for this chat.
-         socket.send(JSON.stringify({
+        socket.send(JSON.stringify({
             type: 'mark_messages_as_read',
             target: receiverId // The 'target' is the user whose messages we are now reading.
         }));
@@ -194,24 +194,24 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
         chatHistory.scrollTop = newScrollHeight - oldScrollHeight;
 
         isFetchingHistory = false;
-        
+
         // On the very first load, scroll all the way to the bottom to see the newest messages.
         if (messages.length > 0 && chatHistory.scrollTop === 0) {
             chatHistory.scrollTop = chatHistory.scrollHeight;
         }
     };
-    
+
     /** Exposed globally so `app.js` can push live messages into this active chat window. */
     window.appendMessageToActiveChat = (msg) => {
         renderMessage(msg, false); // Append live messages to the end.
         chatHistory.scrollTop = chatHistory.scrollHeight; // Auto-scroll to the bottom.
-        
-       socket.send(JSON.stringify({
-          type: 'mark_messages_as_read',
-          target: receiverId // The 'target' is the user whose messages we are now reading.
-      }));
+
+        socket.send(JSON.stringify({
+            type: 'mark_messages_as_read',
+            target: receiverId // The 'target' is the user whose messages we are now reading.
+        }));
     };
-    
+
     /** The throttled scroll event listener for implementing infinite scroll. */
     chatHistory.addEventListener('scroll', throttle(() => {
         // If the user has scrolled to the very top and we are not already fetching...
@@ -223,7 +223,7 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
         }
     }, 10)); // Limit to one request per second.
 
-      /** Function to send the stop_typing event and reset the state */
+    /** Function to send the stop_typing event and reset the state */
     function sendStopTyping() {
         clearTimeout(typingTimer);
         if (isTypingSent) {
@@ -232,26 +232,26 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
         }
     }
 
-     // Listen for input in the message field
+    // Listen for input in the message field
     messageInput.addEventListener('input', () => {
         // If a "start_typing" event hasn't been sent yet, send it.
         if (!isTypingSent) {
             socket.send(JSON.stringify({ type: 'start_typing', target: receiverId }));
             isTypingSent = true;
         }
-        
+
         // Clear any existing timer to reset the timeout
         clearTimeout(typingTimer);
-        
+
         // Set a new timer. If the user doesn't type for TYPING_TIMEOUT_MS,
         // we'll assume they stopped typing.
         typingTimer = setTimeout(sendStopTyping, TYPING_TIMEOUT_MS);
     });
-    
+
     /** The submit event handler for the message input form. */
     messageForm.addEventListener('submit', (e) => {
         e.preventDefault();
-         sendStopTyping(); // Immediately signal that typing has stopped.
+        sendStopTyping(); // Immediately signal that typing has stopped.
         const content = messageInput.value.trim();
         if (content) { // Don't send empty messages.
             const socket = window.globalSocket;
@@ -267,10 +267,10 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
         }
     });
 
-       // Also modify the back button to stop typing when leaving the chat
+    // Also modify the back button to stop typing when leaving the chat
     backButton.addEventListener('click', () => {
         sendStopTyping(); // Ensure indicator is cleared when navigating away.
-        
+
         // ... (rest of the existing backButton logic) ...
         if (socket && socket.readyState === WebSocket.OPEN) {
             socket.send(JSON.stringify({ type: 'get_user_list' }));

@@ -86,11 +86,11 @@
                 <div class="overall">
                     <h1>Login</h1>
                     <!-- Display error message from server if present -->
-                    <p id="login-error-message"> {{if .ErrorResponseLogin}} {{.ErrorResponseLogin}} {{else}} Enter valid credentials to
+                    <p id="login-error-message"> {{if .ErrorResponseLogin}} {{.ErrorResponseLogin}} {{else}} Enter valid
+                        credentials to
                         login {{end}}</p>
                     <div class="passButton">
-                        <input type="email" id="email" name="email" placeholder="Enter email"
-                            required><br><br>
+                        <input type="email" id="email" name="email" placeholder="Enter email" required><br><br>
                         <input type="password" id="password" name="password" required placeholder="password"><br><br>
                         <button type="submit">Login</button>
                         <p>Don't have an account? <a href="#" id="showRegisterFromLogin">Register here</a>.</p>
@@ -189,12 +189,12 @@
                         <button type="submit">Upload</button>
                     </form>
                 </div>
-            
+
 
 
                 <!------------ END OF PROFILE ------------>
 
-                
+
                 <!------------- SIDEBAR ------------->
                 <div class="sidebar">
                     <!-- <a class="menu-item active"> -->
@@ -229,11 +229,11 @@
 
 
                             <input type="text" name="post_title" placeholder="Enter title of your post"
-                                id="create-post-title"  maxlength="150">
+                                id="create-post-title" maxlength="150">
                             <h4>Content</h4>
                             <div>
-                                <textarea name="post_content" placeholder="what's on your mind"
-                                    id="create-post-content" maxlength="5000"></textarea>
+                                <textarea name="post_content" placeholder="what's on your mind" id="create-post-content"
+                                    maxlength="5000"></textarea>
                             </div>
 
                             <label for="media"><i class="uil uil-image-plus"></i> </label>
@@ -259,7 +259,7 @@
                     </div>
 
                 </div>
-               
+
             </div>
 
             <!--====================== END OF LEFT ======================-->
@@ -291,9 +291,9 @@
                                     <small> {{.FormattedDate}}</small>
                                     <div class="category_names">
                                         <div class="category_names">
-                                            <p>Categories: 
+                                            <p>Categories:
                                                 {{- range $i, $cat := .Categories -}}
-                                                  {{- if $i }}, {{ end -}}{{- $cat.Name -}}
+                                                {{- if $i }}, {{ end -}}{{- $cat.Name -}}
                                                 {{- end -}}
                                             </p>
                                         </div>
@@ -509,10 +509,10 @@
             </div>
 
             <!--====================== RIGHT ======================-->
-           
+
             <div class="right">
                 <div id="message_layout"></div>
-                
+
                 <div class="categories" style="box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.281);">
                     <div class="heading">
                         <h4> Filter by categories</h4>
@@ -536,7 +536,7 @@
 
 
             </div>
-           
+
             <!--====================== END OF RIGHT ======================-->
         </div>
     </main>
@@ -561,7 +561,7 @@
         // If not, this part for main content won't work perfectly.
         // For now, it will focus on login/register toggling.
 
-        const allPageSections = [ registerSection, mainContentSection].filter(Boolean); // Filter out nulls if a section is not found
+        const allPageSections = [registerSection, mainContentSection].filter(Boolean); // Filter out nulls if a section is not found
 
         function showPageSection(sectionToShow) {
             allPageSections.forEach(section => {
@@ -730,25 +730,25 @@
                     displayFormMessage("register", "Passwords do not match", false);
                     return;
                 }
-                 //Client side validation
-                if (registerForm.register_password.value.length <8 ){
-                     displayFormMessage("register", "Passwords length must be 8 and above", false);
+                //Client side validation
+                if (registerForm.register_password.value.length < 8) {
+                    displayFormMessage("register", "Passwords length must be 8 and above", false);
                     return;
 
                 }
-                  if (!registerForm.age.value || parseInt(registerForm.age.value, 10) <= 0) {
-            displayFormMessage("register", "Please enter a valid age.", false);
-            return;
-        }
+                if (!registerForm.age.value || parseInt(registerForm.age.value, 10) <= 0) {
+                    displayFormMessage("register", "Please enter a valid age.", false);
+                    return;
+                }
 
                 if (!registerForm.tac.checked) {
                     displayFormMessage("register", "You must accept the terms and conditions", false);
                     return;
                 }
                 try {
-                        // Correctly get the selected gender value
-            const genderSelect = registerForm.querySelector('#gender'); // Get the <select> element
-          // Get its value, default to ""
+                    // Correctly get the selected gender value
+                    const genderSelect = registerForm.querySelector('#gender'); // Get the <select> element
+                    // Get its value, default to ""
 
                     // const genderRadio = registerForm.querySelector('input[name="gender"]:checked');
                     const formData = {
@@ -757,17 +757,17 @@
                         username: registerForm.register_username.value,
                         email: registerForm.register_email.value,
                         age: parseInt(registerForm.age.value),
-                        gender:  genderSelect.value,
+                        gender: genderSelect.value,
                         password: registerForm.register_password.value,
                         tac: registerForm.tac.checked,
                         csrfToken: registerForm.csrf_token.value
                     };
 
-                      // Re-check for essential empty fields before sending
-            if (!formData.firstName || !formData.lastName || !formData.username || !formData.email || !formData.password) {
-                 displayFormMessage("register", "Please fill all required fields.", false);
-                 return;
-            }
+                    // Re-check for essential empty fields before sending
+                    if (!formData.firstName || !formData.lastName || !formData.username || !formData.email || !formData.password) {
+                        displayFormMessage("register", "Please fill all required fields.", false);
+                        return;
+                    }
                     const response = await fetch('/register', {
                         method: 'POST',
                         headers: { "Content-Type": "application/json" },
@@ -782,7 +782,7 @@
                     const successData = await response.json();
                     displayFormMessage("register", successData.message, true);
                     if (successData.redirect) {
-                        window.location.href = successData.redirect; ;
+                        window.location.href = successData.redirect;;
                     }
                 } catch (error) {
                     console.error("Registration Fetch Error:", error);

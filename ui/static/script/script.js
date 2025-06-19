@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", function () {
 // document.getElementById('loginButton').addEventListener('click',(e)=>{
 
 // })
-document.addEventListener("DOMContentLoaded",()=>{
+document.addEventListener("DOMContentLoaded", () => {
     document.getElementById('createPostForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded",()=>{
             method: 'POST',
             body: formData
         });
-    
+
         if (response.ok) {
             window.location.href = '/';
             // window.location.reload();
