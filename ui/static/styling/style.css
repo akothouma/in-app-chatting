@@ -355,7 +355,7 @@ main .container .left .profile{
 
 input[type="text"]{
     justify-self: start;
-    width: 70%;
+    width: 100%;
     padding-left: 1rem;
     white-space: pre;
     background: var(--color-secondary);
