@@ -76,64 +76,43 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                         break;
 
-                    // A real-time private message has arrived from the server.
-                    case 'private_message':
-                        handleIncomingPrivateMessage(data);
-                        break;
+                // A real-time private message has arrived from the server.
+                case 'private_message':
 
-                    // The server is responding to our `get_message_history` request.
-                    case 'history_response':
-                        // We delegate the handling of this response to the currently active chat window.
-                        // The `message.js` component creates `window.handleHistoryResponse` when it's active.
-                        if (window.handleHistoryResponse) {
-                            window.handleHistoryResponse(data.target, data.messages);
-                        }
-                        break;
+                //If a typing indicator from this user is showing, remove it
+                  if (window.handleTypingIndicator) {
+                        window.handleTypingIndicator('typing_stopped', data.messages[0].sender);
+                  }
+                    handleIncomingPrivateMessage(data);
+                    break;
+                
+                // The server is responding to our `get_message_history` request.
+                case 'history_response':
+                    // We delegate the handling of this response to the currently active chat window.
+                    // The `message.js` component creates `window.handleHistoryResponse` when it's active.
+                    if (window.handleHistoryResponse) {
+                       window.handleHistoryResponse(data.target, data.messages);
+                    }
+                    break;
 
-                    // ---- START: NEW TYPING HANDLERS ----
-                    case 'typing_started':
-                        updateTypingIndicator(data.sender, true);
-                        break;
+                             // ---- START: NEW TYPING HANDLERS ----
+                case 'typing_started':
 
-                    case 'typing_stopped':
-                        updateTypingIndicator(data.sender, false);
-                        break;
-                    // ---- END: NEW TYPING HANDLERS ----
+                case 'typing_stopped':
+                        // Delegate to the active chat window, if one exists and is listening.
+                    if (window.handleTypingIndicator) {
+                        window.handleTypingIndicator(data.type, data.sender);
+                    }
+                    break;
 
-
-                    // Catch-all for any message types we don't recognize.
-                    default:
-                        console.warn("Unknown message type:", data.type, "Full data:", data);
-                }
-            } catch (error) {
-                console.error("WebSocket message handling error:", error, "Raw data was:", e.data);
+                // Catch-all for any message types we don't recognize.
+                default:
+                    console.warn("Unknown message type:", data.type, "Full data:", data);
             }
-        });
-
-        /**
-        * Updates the UI to show or hide the "typing..." indicator for a specific user.
-        * @param {string} senderID The ID of the user who is typing.
-        * @param {boolean} isTyping True to show the indicator, false to hide it.
-        */
-        function updateTypingIndicator(senderID, isTyping) {
-            const userCard = document.querySelector(`.user-card[data-user-id='${senderID}']`);
-            if (!userCard) return;
-
-            const lastMessageElement = userCard.querySelector('.last-message');
-            if (!lastMessageElement) return;
-
-            if (isTyping) {
-                // Store the original message content before replacing it
-                lastMessageElement.dataset.originalText = lastMessageElement.textContent;
-                // Show the typing indicator
-                lastMessageElement.innerHTML = `<span class="typing-indicator">typing...</span>`;
-            } else {
-                // Restore the original message content if it was saved
-                if (lastMessageElement.dataset.originalText) {
-                    lastMessageElement.textContent = lastMessageElement.dataset.originalText;
-                }
-            }
+        } catch (error) {
+            console.error("WebSocket message handling error:", error, "Raw data was:", e.data);
         }
+    });
 
         /**
          * Handles an incoming `private_message`. It determines who the message is from/to,

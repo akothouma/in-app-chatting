@@ -37,12 +37,10 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
     // ---- Component-Scoped State ----
     const socket = window.globalSocket;
 
-    // ---- START: NEW TYPING-RELATED SETUP ----
     let typingTimer;            // This will hold our timeout
     let isTypingSent = false;   // A flag to prevent sending multiple "start_typing" events
-    const TYPING_TIMEOUT_MS = 2000; // 2 seconds
-    // ---- END: NEW TYPING-RELATED SETUP ----
-
+    const TYPING_TIMEOUT_MS = 500; // 2 seconds
+    
     /** A flag to prevent multiple history fetch requests from being sent simultaneously. */
     let isFetchingHistory = false;
 
@@ -62,18 +60,7 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
     // which chat is currently active.
     window.activeChatUserID = receiverId;
 
-    // ---- NEW: Mark messages as read as soon as the chat is opened ----
-    // const socket = window.globalSocket;
-    // if (socket && socket.readyState === WebSocket.OPEN) {
-    //     console.log(`Marking messages from ${receiverId} as read.`);
-    //     socket.send(JSON.stringify({
-    //         type: 'mark_messages_as_read',
-    //         target: receiverId // The 'target' is the user whose messages we are now reading.
-    //     }));
-    // }
-
-    // --- Create Core DOM Elements ---
-
+    
     const chatContainer = document.createElement('div');
     chatContainer.className = 'chat-container';
     chatContainer.id = `chat-with-${receiverId}`; // Unique ID for this chat window
@@ -212,6 +199,54 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
         }));
     };
 
+        /**
+     * This function is exposed globally to be called by app.js. It creates and
+     * removes the typing indicator bubble within this specific chat window.
+     * @param {string} type - 'typing_started' or 'typing_stopped'.
+     * @param {string} senderID - The ID of the user who is typing.
+     */
+
+        window.handleTypingIndicator = (type, senderID) => {
+        // Only handle events for the person we are currently chatting with.
+        if (senderID !== receiverId) {
+            return;
+        }
+
+        const indicatorId = `typing-indicator-bubble-${senderID}`;
+        const existingIndicator = document.getElementById(indicatorId);
+
+        if (type === 'typing_started') {
+            // If the indicator is already showing, do nothing.
+            if (existingIndicator) return;
+
+            // Create the bubble wrapper
+            const indicatorBubble = document.createElement('div');
+            indicatorBubble.id = indicatorId;
+            indicatorBubble.className = 'message-wrapper received'; // Style it like a received message
+
+            // Create the content with animated dots
+            indicatorBubble.innerHTML = `
+                <div class="message-bubble">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            `;
+            
+            // Add it to the chat and scroll down
+            chatHistory.appendChild(indicatorBubble);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+        } else if (type === 'typing_stopped') {
+            // If the indicator exists, remove it.
+            if (existingIndicator) {
+                existingIndicator.remove();
+            }
+        }
+    };
+    
     /** The throttled scroll event listener for implementing infinite scroll. */
     chatHistory.addEventListener('scroll', throttle(() => {
         // If the user has scrolled to the very top and we are not already fetching...
@@ -251,7 +286,13 @@ export const MessageCarriers = (receiverId, receiverUsername) => {
     /** The submit event handler for the message input form. */
     messageForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        sendStopTyping(); // Immediately signal that typing has stopped.
+         sendStopTyping(); // Immediately signal that typing has stopped.
+
+          // Also immediately remove the indicator from our own view for instant feedback
+        const indicator = document.getElementById(`typing-indicator-bubble-${receiverId}`);
+        if (indicator) {
+            indicator.remove();
+        }
         const content = messageInput.value.trim();
         if (content) { // Don't send empty messages.
             const socket = window.globalSocket;
