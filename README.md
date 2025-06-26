@@ -1,4 +1,4 @@
-A single-page web application (SPA) forum with user authentication, post/comment functionality, and real-time private messaging. Built with Golang, SQLite, Vanilla JavaScript, WebSockets, and HTML/CSS 
+A single-page web application (SPA) forum with user authentication, post/comment functionality, and real-time private messaging. Built with Golang, SQLite, Vanilla JavaScript, WebSockets, and HTML/CSS.This feature includes typing bubble that appears when the user is typing and dissapears when they stop typing. 
 
 🚀 Features
 🛂 Registration & Login
